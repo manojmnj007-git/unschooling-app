@@ -1,0 +1,99 @@
+name: 🚀 Deploy Unschooling App
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 🟢 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: 📦 Install frontend dependencies
+      run: npm ci
+      
+    - name: 📦 Install backend dependencies
+      run: |
+        cd backend
+        npm ci
+        cd ..
+        
+    - name: 🧪 Run tests (if available)
+      run: npm test --if-present
+      
+    - name: 🏗️ Build frontend
+      run: npm run build
+      
+    - name: 📁 Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: frontend-build
+        path: build/
+        
+    - name: ✅ Build completed
+      run: echo "Frontend build completed successfully!"
+
+  deploy-backend:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 🟢 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: 📦 Install backend dependencies
+      run: |
+        cd backend
+        npm ci
+        cd ..
+        
+    - name: 🔧 Backend ready for deployment
+      run: echo "Backend is ready for deployment to your hosting platform!"
+
+  deploy-frontend:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    
+    steps:
+    - name: 📥 Download build artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: frontend-build
+        path: build/
+        
+    - name: 🌐 Frontend ready for deployment
+      run: echo "Frontend build is ready for deployment to your hosting platform!"
+
+  notify:
+    needs: [deploy-backend, deploy-frontend]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+    - name: 📢 Deployment Status
+      run: |
+        if [ "${{ needs.deploy-backend.result }}" == "success" ] && [ "${{ needs.deploy-frontend.result }}" == "success" ]; then
+          echo "🎉 All deployments completed successfully!"
+        else
+          echo "⚠️ Some deployments may have failed. Check the logs above."
+        fi
+
