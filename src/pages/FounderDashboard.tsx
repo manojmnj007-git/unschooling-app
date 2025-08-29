@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Container,
   Typography,
@@ -6,42 +6,39 @@ import {
   Card,
   CardContent,
   Box,
+  LinearProgress,
+  Paper,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemAvatar,
+  Avatar,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
-  Chip,
-  Button,
   Tabs,
   Tab,
-  LinearProgress,
-  Avatar,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemAvatar,
-  Divider,
-  Select,
-  MenuItem,
   FormControl,
   InputLabel,
+  Select,
+  MenuItem,
+  Chip,
 } from '@mui/material';
 import {
-  TrendingUp as TrendingUpIcon,
   People as PeopleIcon,
+  TrendingUp as TrendingUpIcon,
   School as SchoolIcon,
   Psychology as PsychologyIcon,
-  Timeline as TimelineIcon,
-  EmojiEvents as TrophyIcon,
   Explore as ExploreIcon,
-  Lightbulb as LightbulbIcon,
-  Star as StarIcon,
+  Timeline as TimelineIcon,
   Assessment as AssessmentIcon,
   Insights as InsightsIcon,
-  Analytics as AnalyticsIcon,
+  Star as StarIcon,
+  EmojiEvents as TrophyIcon,
+  Lightbulb as LightbulbIcon,
 } from '@mui/icons-material';
 
 interface TabPanelProps {
@@ -96,8 +93,8 @@ interface SystemMetrics {
 }
 
 const FounderDashboard: React.FC = () => {
-  const [tabValue, setTabValue] = useState(0);
-  const [timeRange, setTimeRange] = useState('30');
+  const [tabValue, setTabValue] = React.useState(0);
+  const [timeRange, setTimeRange] = React.useState('30');
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
